@@ -21,8 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # engines.node is ">=20.19"; exercise the floor and the current LTS.
-        node-version: [20, 22]
+        # engines.node is ">=22.12"; exercise the floor and the current LTS.
+        node-version: [22, 24]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
