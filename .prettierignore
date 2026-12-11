@@ -1,0 +1,6 @@
+dist
+dev-dist
+coverage
+package-lock.json
+# ESLint owns HTML structure rules (html/*): Prettier and they disagree on void tags.
+index.html

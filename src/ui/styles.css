@@ -1,0 +1,375 @@
+/* LUMEN - UI shell. Dark glass panels over the 3D canvas; every colour comes
+   from the theme tokens below so a new theme is a few variables. */
+:root {
+  --bg: #05070b;
+  --panel: rgb(10 14 22 / 0.72);
+  --border: rgb(255 255 255 / 0.1);
+  --text: #e8eef7;
+  --muted: #8a96a8;
+  --accent: #67e8f9;
+  --accent-soft: rgb(103 232 249 / 0.16);
+  --danger: #f87171;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#ui-root > * {
+  pointer-events: auto;
+}
+
+/* The HUD and touch layer cover the whole screen: they must never swallow
+   clicks meant for the canvas (pointer lock) - only their controls are hit. */
+#ui-root > .hud,
+#ui-root > .touch-controls {
+  pointer-events: none;
+}
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, rgb(5 7 11 / 0.4), rgb(5 7 11 / 0.92));
+  backdrop-filter: blur(6px);
+}
+
+.overlay.is-visible {
+  display: flex;
+}
+
+.panel {
+  min-width: min(560px, 92vw);
+  max-width: 92vw;
+  max-height: 88vh;
+  overflow: auto;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.6);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(40px, 8vw, 72px);
+  letter-spacing: 0.35em;
+  text-align: center;
+  color: var(--accent);
+  text-shadow: 0 0 32px var(--accent-soft);
+}
+
+.subtitle {
+  margin: 4px 0 28px;
+  text-align: center;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+}
+
+.menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.button {
+  padding: 10px 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- level grid ---------- */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.03);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.level-card:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.level-card.is-locked {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.level-number {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+}
+
+.level-stars {
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-top {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 24px;
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  letter-spacing: 0.08em;
+}
+
+.hud-level {
+  color: var(--accent);
+}
+
+.hud-timer {
+  color: var(--muted);
+}
+
+.hud-bottom {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.hud-oil {
+  flex: 1;
+  max-width: 360px;
+}
+
+.hud-oil-bar {
+  height: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.hud-oil-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transition:
+    width 0.2s linear,
+    background 0.2s;
+}
+
+.hud-oil-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hud-crystals {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--accent);
+}
+
+.hud-minimap {
+  margin-left: auto;
+  width: 160px;
+  height: 160px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgb(5 7 11 / 0.75);
+}
+
+.hud-toast {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.hud-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- win ---------- */
+.win-stars {
+  font-size: 44px;
+  text-align: center;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+}
+
+.win-stats {
+  text-align: center;
+  color: var(--muted);
+}
+
+.win-title {
+  text-align: center;
+}
+
+/* ---------- settings ---------- */
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.field input[type='range'] {
+  width: 180px;
+  accent-color: var(--accent);
+}
+
+.field select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.field-check {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+/* ---------- touch ---------- */
+.touch-controls {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.joystick {
+  position: absolute;
+  left: 32px;
+  bottom: 96px;
+  width: 128px;
+  height: 128px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.look-area {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 50%;
+  height: 70%;
+  pointer-events: auto;
+  touch-action: none;
+}
